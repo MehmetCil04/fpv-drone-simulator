@@ -53,6 +53,14 @@ server          MAVLink bridge, multiplayer relay, phone HTTPS relay
 tests           Node test scripts
 ```
 
+### Status and roadmap
+
+This project is still being developed. Planned work is tracked in [issues](https://github.com/MehmetCil04/fpv-drone-simulator/issues):
+
+- [#1](https://github.com/MehmetCil04/fpv-drone-simulator/issues/1) CI: run npm test and vite build
+- [#2](https://github.com/MehmetCil04/fpv-drone-simulator/issues/2) Visually check the new generic tail-sitter VTOL in the browser
+- [#3](https://github.com/MehmetCil04/fpv-drone-simulator/issues/3) Add a screenshot or GIF to the README
+
 The in-game menus are in Turkish.
 
 ---
