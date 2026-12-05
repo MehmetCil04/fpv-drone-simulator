@@ -150,7 +150,11 @@ export const VEHICLES = {
     stability: { pitch: 0.0044, yaw: 0.003, trimAoa: 0.05, damp: [0.02, 0.015, 0.02] },
     hull: [
       { pos: [0, 0.05, 0], r: 0.07, part: 'frame' },
+      { pos: [0, 0.27, 0], r: 0.06, part: 'frame' },
       { pos: [0, 0.48, 0], r: 0.06, part: 'frame' },
+      // Mid-span and tip of each wing half (no gaps a pole could slip through)
+      { pos: [0.33, 0.12, 0], r: 0.05, part: 'frame' },
+      { pos: [-0.33, 0.12, 0], r: 0.05, part: 'frame' },
       { pos: [0.62, 0.12, 0], r: 0.05, part: 'frame' },
       { pos: [-0.62, 0.12, 0], r: 0.05, part: 'frame' },
       { pos: [V, -0.37, V], r: 0.035, part: 'frame' },

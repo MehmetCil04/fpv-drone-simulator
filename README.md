@@ -4,6 +4,10 @@
 
 [English](#english) · [Türkçe](#türkçe)
 
+| 5" FPV quad on the race track | 1.3 m tail-sitter VTOL in wing flight |
+| --- | --- |
+| ![5" FPV quad flying past a race gate](docs/images/quad.jpg) | ![Tail-sitter VTOL flying on its wing over the freestyle area](docs/images/vtol-wing-flight.jpg) |
+
 ---
 
 ## English
@@ -58,8 +62,8 @@ tests           Node test scripts
 This project is still being developed. Planned work is tracked in [issues](https://github.com/MehmetCil04/fpv-drone-simulator/issues):
 
 - [#1](https://github.com/MehmetCil04/fpv-drone-simulator/issues/1) CI: run npm test and vite build
-- [#2](https://github.com/MehmetCil04/fpv-drone-simulator/issues/2) Visually check the new generic tail-sitter VTOL in the browser
-- [#3](https://github.com/MehmetCil04/fpv-drone-simulator/issues/3) Add a screenshot or GIF to the README
+- [#2](https://github.com/MehmetCil04/fpv-drone-simulator/issues/2) Visually check the new generic tail-sitter VTOL in the browser (done)
+- [#3](https://github.com/MehmetCil04/fpv-drone-simulator/issues/3) Add a screenshot or GIF to the README (done)
 
 The in-game menus are in Turkish.
 
