@@ -1,0 +1,20 @@
+{
+  "name": "fpv-drone-simulator",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node tests/physics.test.js && node tests/mavlink.test.js && node tests/djiRc.test.js",
+    "server": "vite build && vite preview"
+  },
+  "dependencies": {
+    "three": "^0.186.1",
+    "ws": "^8.22.0"
+  },
+  "devDependencies": {
+    "vite": "^8.3.5"
+  }
+}

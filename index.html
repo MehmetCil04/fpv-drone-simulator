@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>FPV Drone Simülatörü</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=JetBrains+Mono:wght@600;800&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <canvas id="c"></canvas>
+
+    <!-- OSD -->
+    <div id="hud" class="hidden">
+      <div class="osd tl"><div id="o-mode"></div><div id="o-arm"></div><div id="o-lq" class="small"></div></div>
+      <div class="osd tc"><div id="o-lap"></div><div id="o-laptime"></div></div>
+      <div class="osd tr"><div id="o-batt"></div><div id="o-time"></div><div id="o-wind" class="small"></div></div>
+      <div class="osd bl"><div id="o-thr"></div><div class="thrbar"><div id="o-thrfill"></div></div><div id="o-cur" class="small"></div></div>
+      <div class="osd br"><div id="o-spdt" class="small"></div><div id="o-spd"></div><div id="o-alt"></div></div>
+      <pre id="o-laps" class="osd laps"></pre>
+      <div id="o-horizon"></div>
+      <svg id="o-cross" viewBox="0 0 40 40" aria-hidden="true">
+        <path d="M4 20h10M26 20h10M20 16v8" />
+      </svg>
+      <div id="o-warn" class="osd"></div>
+      <div id="o-msg"></div>
+      <div id="o-marker"><div class="dia"></div><span id="o-mdist"></span></div>
+      <div id="o-tags"></div>
+      <div id="o-players" class="osd players hidden"></div>
+      <canvas id="o-map"></canvas>
+      <div id="o-feed" class="osd feed"></div>
+      <div class="osd hint">SPACE arm · W/S gaz · A/D yaw · fare pitch-roll · E/1-0 mod · T geçiş · G gaz modu · C kamera · M harita · R sıfırla · ESC menü</div>
+      <div id="o-sticks">
+        <div class="stick"><div class="ring"></div><div class="dot" id="o-stickL"></div><span>GAZ · YAW</span></div>
+        <div class="stick"><div class="ring"></div><div class="dot" id="o-stickR"></div><span>PITCH · ROLL</span></div>
+      </div>
+      <div id="lock-hint" class="hidden">Fare kontrolü için ekrana tıkla</div>
+    </div>
+
+    <!-- Main menu -->
+    <div id="menu" class="overlay">
+      <div class="card">
+        <div class="brand">
+          <h1>FPV<span>SIM</span></h1>
+          <p class="sub">Tarayıcıda çalışan FPV drone simülatörü</p>
+        </div>
+        <div class="maps">
+          <button class="map selected" data-map="race">
+            <span class="map-tag">YARIŞ</span>
+            <span class="map-title">Yarış Parkuru</span>
+            <span class="map-desc">11 kapı, dive gate, tribün ve hangar</span>
+            <span class="map-best" id="best-race"></span>
+          </button>
+          <button class="map" data-map="city">
+            <span class="map-tag">YARIŞ · YENİ</span>
+            <span class="map-title">Şehir Parkuru</span>
+            <span class="map-desc">12 kapı: cadde kanyonları, gökdelen köprüsü altı, halkalar</span>
+            <span class="map-best" id="best-city"></span>
+          </button>
+          <button class="map" data-map="hunt">
+            <span class="map-tag">HEDEF AVI · YENİ</span>
+            <span class="map-title">Şehirde Hedef Avı</span>
+            <span class="map-desc">Havadaki 25 hedefi en kısa sürede parçala</span>
+            <span class="map-best" id="best-hunt"></span>
+          </button>
+          <button class="map" data-map="freestyle">
+            <span class="map-tag">FREESTYLE</span>
+            <span class="map-title">Freestyle Alanı</span>
+            <span class="map-desc">Bando, otopark, fabrika bacası, vinç, köprü + hava hedefleri</span>
+            <span class="map-best" id="best-freestyle"></span>
+          </button>
+          <button class="map map-mp" data-map="arena">
+            <span class="map-tag">ÇOK OYUNCULU · SUNUCU</span>
+            <span class="map-title">Sunucu Arenası</span>
+            <span class="map-desc">Ağdaki herkesle aynı haritada uç — dronlar birbirine çarpar. 7 kapılı ortak parkur, kule arası köprü altı</span>
+            <span class="map-best" id="best-arena"></span>
+          </button>
+        </div>
+        <div id="mp-setup" class="mp-setup hidden">
+          <label for="mp-name">Pilot adı</label>
+          <input id="mp-name" type="text" maxlength="16" placeholder="Pilot" autocomplete="off" spellcheck="false" />
+          <span class="mp-note">Diğerleri bu bilgisayarın adresini açarak katılır: <b id="mp-url"></b></span>
+        </div>
+        <div class="section-label">Araç</div>
+        <div class="maps">
+          <button class="map" data-vehicle="quad">
+            <span class="map-tag">QUAD</span>
+            <span class="map-title">5" FPV Quad</span>
+            <span class="map-desc">Çevik yarış / freestyle dronu</span>
+          </button>
+          <button class="map" data-vehicle="vtol">
+            <span class="map-tag">VTOL</span>
+            <span class="map-title">Kuyruk Üstü VTOL (1,3 m)</span>
+            <span class="map-desc">Tail-sitter: dik kalkar, kanatla uçar; 1,3 m kanat, 3 kg, ~250 km/sa</span>
+          </button>
+          <button class="map" data-vehicle="minivtol">
+            <span class="map-tag">MİNİ VTOL</span>
+            <span class="map-title">Mini VTOL (0,5 m)</span>
+            <span class="map-desc">0,5 m kanat, 0,6 m boy, çubuk kollu motorlar; ~230 km/sa</span>
+          </button>
+          <button class="map" data-vehicle="xvtol">
+            <span class="map-tag">OK KANAT VTOL</span>
+            <span class="map-title">Ok Kanatlı VTOL (0,6 m)</span>
+            <span class="map-desc">60 cm gövde, ok açılı temiz kanat, motorlar kuyrukta X çubuklarda</span>
+          </button>
+        </div>
+        <div class="actions">
+          <button id="btn-fly" class="primary">UÇ</button>
+          <button id="btn-settings">Ayarlar</button>
+        </div>
+        <div class="help">
+          <div><kbd>Fare</kbd><span>Pitch / Roll (ekrana tıkla)</span></div>
+          <div><kbd>W</kbd><kbd>S</kbd><span>Manuel modlarda gaz artır / azalt (Shift: hızlı, X: kes, tekerlek). İrtifa tutan modlarda tırman / alçal, bırakınca irtifada kal</span></div>
+          <div><kbd>G</kbd><span>Manuel modlarda gaz: Klasik ↔ Otomatik hover (W tam gaz, bırak: havada dur, S: kes)</span></div>
+          <div><kbd>A</kbd><kbd>D</kbd><span>Yaw (sola / sağa dön)</span></div>
+          <div><kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd><span>Pitch / Roll (klavye)</span></div>
+          <div><kbd>Space</kbd><span>ARM / DISARM (gaz sıfırken)</span></div>
+          <div><kbd>E</kbd><kbd>1</kbd>–<kbd>0</kbd><span>Uçuş modu: E sıradakine geçer, rakam doğrudan seçer (ArduPilot modları; 0 = 10. mod)</span></div>
+          <div><kbd>T</kbd><span>VTOL: hover ↔ uçak geçişi (QSTABILIZE↔FBWA, QHOVER↔FBWB, QLOITER↔CRUISE)</span></div>
+          <div><kbd>C</kbd><span>FPV ↔ 3. şahıs kamera</span></div>
+          <div><kbd>M</kbd><span>Mini harita: yakın ↔ orta ↔ uzak ↔ kapalı (diğer pilotlar renkli nokta)</span></div>
+          <div><kbd>R</kbd><span>Sıfırla</span></div>
+          <div><kbd>Sağ tık</kbd><span>Basılı tut: serbest kamera (fareyle etrafa bak, bırakınca geri döner)</span></div>
+          <div><kbd>Esc</kbd><span>Duraklat</span></div>
+          <div class="wide"><kbd>Quad</kbd><span><b>1 ACRO</b> (Betaflight, tam manuel) · <b>2 STABILIZE</b> (kendini düzeltir, gaz manuel) · <b>3 ALT HOLD</b> (irtifa tutar, W/S tırman/alçal) · <b>4 LOITER</b> (GPS ile konum tutar; çubuk bırakınca fren yapıp durur) · <b>5 RTL</b> (kalkış noktasına döner ve iner) · <b>6 LAND</b> (bulunduğu yere iner) · <b>7 AUTO</b> (yer istasyonundan yüklenen görevi uçar)</span></div>
+          <div class="wide"><kbd>VTOL</kbd><span><b>1 ACRO</b> · <b>2 QSTABILIZE</b> · <b>3 QHOVER</b> (irtifa tutar) · <b>4 QLOITER</b> (konum tutar) · <b>5 QLAND</b> — kuyruk üstünde, multikopter gibi. <b>6 FBWA</b> (yatış/yunuslama açısı, gaz manuel) · <b>7 FBWB</b> (pitch: tırman/alçal, bırakınca irtifa; W/S hedef hız; gaz TECS ile otomatik) · <b>8 CRUISE</b> (FBWB + roll bırakınca rotayı kilitler) · <b>9 RTL</b> (kanatla eve döner, hover'a geçip iner) · <b>0 AUTO</b> (görev: dikey kalkar, waypoint'leri kanatla uçar, VTOL iniş yapar). Q modundan uçak moduna geçince otomatik ileri geçiş, tersinde geri geçiş yapar. Kanat modlarına havada geçilir: önce Q modunda kalk. Hız hedefinin varsayılanı <b>Ayarlar → VTOL yatay uçuş hızı</b>.</span></div>
+        </div>
+        <p class="tip"><b>Hedef Avı:</b> havada süzülen hedeflerin içinden geçerek parçala. Süre ilk hedefte başlar, son hedefte durur; turuncu işaret en yakın hedefi gösterir. Yavaş bilgisayarda <b>Ayarlar → Grafik kalitesi</b>'ni düşür.</p>
+        <p class="tip"><b>Mission Planner / QGroundControl:</b> oyun <code>npm run dev</code> (ya da <code>npm run server</code>) ile açıkken yer istasyonu MAVLink ile bağlanır — Mission Planner'da <b>UDP</b> (port 14550) ya da <b>TCP</b> <code>127.0.0.1:5760</code> seç (QGroundControl kendiliğinden bulur). Araç quad'da ArduCopter, VTOL'da ArduPlane QuadPlane olarak görünür: harita, HUD, mod değiştirme, ARM, parametre listesi (canlı ayar), görev yükleme (AUTO), sağ tık <b>Fly To Here</b> / <b>Takeoff</b> (GUIDED) çalışır. GCS bağlıyken başka pencereye geçince simülasyon durmaz. Harita konumu: CMAC (ArduPilot SITL'in varsayılan sahası). SITL açıksa önce kapat: aynı portları kullanırlar.</p>
+        <p class="tip">İpucu: Yeni başlıyorsan <b>3</b> ile ALT HOLD ya da <b>4</b> ile LOITER moduna geç: W ile kalk, bırakınca drone havada durur. Kaybolursan <b>5</b> (RTL) seni eve getirir.</p>
+      </div>
+    </div>
+
+    <!-- Pause -->
+    <div id="pause" class="overlay hidden">
+      <div class="card small">
+        <h2>Duraklatıldı</h2>
+        <button id="btn-resume" class="primary">Devam Et</button>
+        <button id="btn-reset">Sıfırla ve Devam Et</button>
+        <button id="btn-settings2">Ayarlar</button>
+        <button id="btn-main">Ana Menü</button>
+      </div>
+    </div>
+
+    <!-- Settings -->
+    <div id="settings" class="overlay hidden">
+      <div class="card wide">
+        <h2>Ayarlar</h2>
+        <div id="settings-form"></div>
+        <div class="actions">
+          <button id="btn-defaults">Varsayılana Dön</button>
+          <button id="btn-close-settings" class="primary">Kapat</button>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

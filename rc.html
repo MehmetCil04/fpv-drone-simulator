@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0b0d11" />
+    <title>DJI Kumanda Köprüsü</title>
+    <style>
+      :root {
+        --bg: #0b0d11;
+        --card: #12151b;
+        --line: #262b35;
+        --text: #e9edf3;
+        --muted: #8a93a3;
+        --accent: #ff6a1f;
+        --good: #5cff8a;
+        --bad: #ff4d4d;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font: 16px/1.45 system-ui, sans-serif;
+        padding: 16px;
+        padding-bottom: calc(16px + env(safe-area-inset-bottom));
+      }
+      h1 { font-size: 20px; margin: 0 0 14px; letter-spacing: 0.02em; }
+      .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px; margin-bottom: 12px; }
+      .row { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; }
+      .row span:first-child { color: var(--muted); }
+      .ok { color: var(--good); }
+      .bad { color: var(--bad); }
+      button {
+        width: 100%;
+        font: inherit;
+        font-weight: 700;
+        padding: 14px;
+        border-radius: 8px;
+        border: 1px solid var(--accent);
+        background: var(--accent);
+        color: #140a03;
+      }
+      button:disabled { opacity: 0.4; }
+      button.ghost { background: transparent; color: var(--text); border-color: var(--line); font-weight: 400; margin-top: 8px; padding: 10px; }
+      .sticks { display: flex; justify-content: space-around; margin: 8px 0 4px; }
+      .stick { position: relative; width: 120px; aspect-ratio: 1; }
+      .ring { position: absolute; inset: 0; border: 2px solid rgba(255, 255, 255, 0.8); border-radius: 50%; }
+      .ring::before, .ring::after { content: ''; position: absolute; background: rgba(255, 255, 255, 0.3); }
+      .ring::before { left: 50%; top: 10%; bottom: 10%; width: 1px; }
+      .ring::after { top: 50%; left: 10%; right: 10%; height: 1px; }
+      .dot {
+        position: absolute; left: 50%; top: 50%; width: 20%; aspect-ratio: 1; border-radius: 50%;
+        background: var(--accent); border: 2px solid #fff; transform: translate(-50%, -50%);
+      }
+      .label { text-align: center; color: var(--muted); font-size: 12px; margin-top: 6px; }
+      ol { margin: 6px 0 0; padding-left: 20px; }
+      li { margin: 4px 0; }
+      code { background: #1d222b; padding: 1px 5px; border-radius: 4px; word-break: break-all; }
+      #warn { border-color: var(--bad); }
+      #log { font: 12px/1.4 ui-monospace, monospace; color: var(--muted); white-space: pre-wrap; max-height: 220px; overflow: auto; margin: 0; }
+      .hidden { display: none; }
+    </style>
+  </head>
+  <body>
+    <h1>DJI Kumanda → Simülatör</h1>
+
+    <div id="warn" class="card hidden">
+      <b class="bad">Bu sayfa USB'ye erişemiyor.</b>
+      <p id="warn-why" style="margin: 6px 0 0"></p>
+      <div id="warn-steps">
+        <p style="margin: 8px 0"><a id="https-link" style="color: var(--accent); font-weight: 700; word-break: break-all"></a></p>
+        <p style="margin: 0; color: var(--muted)">Açınca "Bağlantınız gizli değil" uyarısı çıkar: <b>Gelişmiş</b> → <b>… sitesine ilerle</b>.
+        Bu sadece bilgisayarındaki simin kendi sertifikası, bir kez onaylaman yeter.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row"><span>Kumanda</span><b id="st-usb">Bağlı değil</b></div>
+      <div class="row"><span>Oyun</span><b id="st-game">Bağlanıyor…</b></div>
+      <div class="row"><span>Veri</span><b id="st-rate">—</b></div>
+    </div>
+
+    <div class="card">
+      <button id="btn">Kumandayı Bağla</button>
+      <button id="btn-all" class="ghost">Telefonun gördüğü tüm USB cihazları</button>
+      <div class="sticks">
+        <div><div class="stick"><div class="ring"></div><div class="dot" id="dotL"></div></div><div class="label">GAZ · YAW</div></div>
+        <div><div class="stick"><div class="ring"></div><div class="dot" id="dotR"></div></div><div class="label">PITCH · ROLL</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <b>Nasıl bağlanır</b>
+      <ol>
+        <li>Telefonda <b>OTG</b>'yi aç (Ayarlar → Ek ayarlar → OTG bağlantısı).</li>
+        <li>Kumandayı aç, kumandanın <b>alt USB-C portunu</b> telefona tak. "DJI Fly ile aç?" sorusu gelirse kapat.</li>
+        <li><b>Kumandayı Bağla</b>'ya bas ve listeden DJI cihazını seç.</li>
+        <li>Bu sayfayı açık bırak; ekran kapanmaz. Oyunu bilgisayarda aç, çubuklar oyuna gelir.</li>
+      </ol>
+    </div>
+
+    <div class="card">
+      <b>Tanılama</b>
+      <pre id="log"></pre>
+    </div>
+
+    <script type="module" src="/src/rc/remote.js"></script>
+  </body>
+</html>
