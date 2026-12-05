@@ -80,7 +80,7 @@ function buildVtol(discMat) {
   add(new THREE.CapsuleGeometry(0.06, 0.8, 8, 20), skin, 0, 0.06, 0);
 
   // Tapered wing (planform in X/Y, thickness along Z): 1.3 m span,
-  // 0.23 m root and 0.14 m tip chord, leading edge slightly swept
+  // 0.23 m root and 0.14 m tip chord, both edges taper equally (no sweep)
   const shape = new THREE.Shape();
   shape.moveTo(-0.65, 0.07);
   shape.lineTo(0, 0.115);
@@ -99,8 +99,9 @@ function buildVtol(discMat) {
   });
   wingGeo.translate(0, 0, -0.007);
   add(wingGeo, skin, 0, 0.12, 0);
-  // Lighter centre panel (player colour in multiplayer)
-  add(new THREE.BoxGeometry(0.42, 0.24, 0.03), panel, 0, 0.12, 0);
+  // Lighter centre panel (player colour in multiplayer). Its 0.2 m chord
+  // stays inside the tapered wing out to its +-0.21 m ends.
+  add(new THREE.BoxGeometry(0.42, 0.2, 0.03), panel, 0, 0.12, 0);
 
   // X tail: four fins with motor pods at the tips
   const props = [];
